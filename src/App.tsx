@@ -10,31 +10,38 @@ import { ReviewScreen } from './review/ReviewScreen'
 
 const SIZE = 2
 
+const reasonOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause))
+
 export default function App() {
   const [photos, setPhotos] = useState(noPhotos)
   const [stickers, setStickers] = useState<ColorName[] | null>(null)
   const [retaking, setRetaking] = useState<number | null>(null)
   const [moves, setMoves] = useState<Move[] | null>(null)
   const [solving, setSolving] = useState(false)
-  const [solveFailed, setSolveFailed] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   async function savePhotos(updated: Photos) {
     setPhotos(updated)
+    setError(null)
     const taken = updated.filter((photo) => photo !== null)
     if (taken.length < updated.length) return
-    setStickers(await readPhotos(taken, SIZE))
-    setRetaking(null)
-    setSolveFailed(false)
+    try {
+      setStickers(await readPhotos(taken, SIZE))
+      setRetaking(null)
+    } catch (cause) {
+      setError(`The photos could not be read (${reasonOf(cause)}). Retake one to try again.`)
+    }
   }
 
   async function solve(cube: ColorName[]) {
     setSolving(true)
-    setSolveFailed(false)
+    setError(null)
     try {
       const result = await solveInWorker(cube)
       if (result.ok) setMoves(result.moves)
-    } catch {
-      setSolveFailed(true)
+      else setError(`This cube cannot be solved (${result.error}).`)
+    } catch (cause) {
+      setError(`The solver failed (${reasonOf(cause)}).`)
     } finally {
       setSolving(false)
     }
@@ -63,7 +70,7 @@ export default function App() {
         photos={photos.filter((photo) => photo !== null)}
         stickers={stickers}
         solving={solving}
-        solveFailed={solveFailed}
+        error={error}
         onChange={setStickers}
         onRetake={setRetaking}
         onSolve={() => void solve(stickers)}
@@ -75,6 +82,7 @@ export default function App() {
       size={SIZE}
       photos={photos}
       firstStep={retaking ?? 0}
+      error={error}
       onPhotosChange={(updated) => void savePhotos(updated)}
       onCancel={stickers ? () => setRetaking(null) : null}
     />

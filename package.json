@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "dev:phone": "vite --host --mode phone"
+    "dev:phone": "vite --host --mode phone",
+    "package": "npm run build && cp cloudflare/_headers dist/ && cd dist && rm -f rubix-solve.zip && zip -qrX rubix-solve.zip _headers rubix-solve"
   },
   "dependencies": {
     "react": "^19.3.1",

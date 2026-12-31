@@ -11,12 +11,13 @@ type Props = {
   size: number
   photos: Photos
   firstStep: number
+  error: string | null
   onPhotosChange: (photos: Photos) => void
   /** Leaves without a new photo. Null until all six sides have one. */
   onCancel: (() => void) | null
 }
 
-export function CaptureScreen({ size, photos, firstStep, onPhotosChange, onCancel }: Props) {
+export function CaptureScreen({ size, photos, firstStep, error, onPhotosChange, onCancel }: Props) {
   const [step, setStep] = useState(firstStep)
   const [file, setFile] = useState<File | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -54,6 +55,7 @@ export function CaptureScreen({ size, photos, firstStep, onPhotosChange, onCance
           <h1>
             {CAPTURE_STEPS[step].name} <small>{step + 1} of 6</small>
           </h1>
+          {error && <p className="problem">{error}</p>}
           <p>
             {file
               ? 'Drag and pinch the photo until the cube fills the grid.'

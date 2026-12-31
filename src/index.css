@@ -116,3 +116,7 @@ p {
 .sticker[data-color='blue'] {
   background: #3f83f0;
 }
+
+.problem {
+  color: #ffd22e;
+}

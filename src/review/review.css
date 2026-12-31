@@ -2,10 +2,6 @@
   min-height: 3em;
 }
 
-.problem {
-  color: #ffd22e;
-}
-
 .sides {
   --side: min((100cqw - 32px) / 3, (100cqh - 68px) / 2, 150px);
   display: grid;

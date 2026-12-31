@@ -12,7 +12,7 @@ type Props = {
   photos: readonly string[]
   stickers: readonly ColorName[]
   solving: boolean
-  solveFailed: boolean
+  error: string | null
   onChange: (stickers: ColorName[]) => void
   onRetake: (step: number) => void
   onSolve: () => void
@@ -36,7 +36,7 @@ export function ReviewScreen({
   photos,
   stickers,
   solving,
-  solveFailed,
+  error,
   onChange,
   onRetake,
   onSolve,
@@ -57,11 +57,8 @@ export function ReviewScreen({
     <main className="screen review">
       <header>
         <h1>Check the colors</h1>
-        <p className={problem || solveFailed ? 'message problem' : 'message'} role="status">
-          {problem ??
-            (solveFailed
-              ? 'The solver could not run. Try again.'
-              : 'Something wrong? Tap the sticker, then its real color.')}
+        <p className={problem || error ? 'message problem' : 'message'} role="status">
+          {problem ?? error ?? 'Something wrong? Tap the sticker, then its real color.'}
         </p>
       </header>
 

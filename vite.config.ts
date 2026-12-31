@@ -4,6 +4,9 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ mode }) => ({
+  // Served from codebyc.com/rubix-solve/, so the files are uploaded in a folder of that name
+  base: '/rubix-solve/',
+  build: { outDir: 'dist/rubix-solve' },
   plugins: [
     react(),
     // Phones only allow camera access over HTTPS
