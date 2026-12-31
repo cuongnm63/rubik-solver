@@ -8,7 +8,11 @@ test('starts with the largest centered square', () => {
 })
 
 test('zooming in keeps the center', () => {
-  expect(cropSquare(zoomTo(initialView(image), image, 2), image)).toEqual({ x: 125, y: 75, side: 150 })
+  expect(cropSquare(zoomTo(initialView(image), image, 2), image)).toEqual({
+    x: 125,
+    y: 75,
+    side: 150,
+  })
 })
 
 test('dragging right by half the frame shows what was on the left', () => {

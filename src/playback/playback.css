@@ -1,8 +1,9 @@
 .cube3d {
-  --cube: min(50vw, 30dvh, 230px);
+  --cube: min(54cqw, 56cqh, 280px);
   --cubie: calc(var(--cube) / var(--size));
   display: grid;
   place-items: center;
+  width: calc(var(--cube) * 1.75);
   height: calc(var(--cube) * 1.75);
   perspective: calc(var(--cube) * 5);
 }
@@ -96,34 +97,18 @@
 
 .progress {
   width: 100%;
-  height: 8px;
+  height: 12px;
   accent-color: #ffd22e;
 }
 
 .playback-text {
-  min-height: 9rem;
+  min-height: 8.5rem;
   text-align: center;
 }
 
 .screen .playback-text h1 {
   font-size: 1.625rem;
   text-wrap: balance;
-}
-
-.screen .playback-actions {
-  grid-template-columns: 1fr 2fr;
-  gap: 12px;
-}
-
-.screen .playback-actions > * {
-  justify-self: stretch;
-  min-height: 60px;
-}
-
-.screen .actions.playback-actions > .primary {
-  justify-self: stretch;
-  grid-column: 2;
-  font-size: 1.125rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,5 @@ test('photos taken by following the steps give the stickers in cube order', () =
 test('a 3x3 photo is rotated upright too', () => {
   const photos = CAPTURE_STEPS.map(({ face }) => [...'abcdefghi'].map((s) => face + s))
   const top = FACES.indexOf('U') * 9
-  expect(assembleStickers(photos).slice(top, top + 9)).toEqual(
-    [...'gdahebifc'].map((s) => `U${s}`),
-  )
+  expect(assembleStickers(photos).slice(top, top + 9)).toEqual([...'gdahebifc'].map((s) => `U${s}`))
 })

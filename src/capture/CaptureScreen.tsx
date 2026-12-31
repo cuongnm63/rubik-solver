@@ -1,4 +1,6 @@
 import { type ChangeEvent, useRef, useState } from 'react'
+import { useBackGesture } from '../ui/useBackGesture'
+import { useWakeLock } from '../ui/useWakeLock'
 import { CameraView } from './CameraView'
 import './capture.css'
 import { CropView } from './CropView'
@@ -8,26 +10,24 @@ import { TurnHint } from './TurnHint'
 type Props = {
   size: number
   photos: Photos
+  firstStep: number
   onPhotosChange: (photos: Photos) => void
-  onDone: (photos: string[]) => void
+  /** Leaves without a new photo. Null until all six sides have one. */
+  onCancel: (() => void) | null
 }
 
-
-const nextMissing = (photos: Photos) => {
-  const index = photos.indexOf(null)
-  return index === -1 ? null : index
-}
-
-export function CaptureScreen({ size, photos, onPhotosChange, onDone }: Props) {
-  const [step, setStep] = useState(() => nextMissing(photos))
+export function CaptureScreen({ size, photos, firstStep, onPhotosChange, onCancel }: Props) {
+  const [step, setStep] = useState(firstStep)
   const [file, setFile] = useState<File | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  const nextMissing = photos.indexOf(null)
 
   function savePhoto(photo: string) {
     const updated = photos.map((old, i) => (i === step ? photo : old))
+    navigator.vibrate?.(30)
     onPhotosChange(updated)
     setFile(null)
-    setStep(nextMissing(updated))
+    if (updated.includes(null)) setStep(updated.indexOf(null))
   }
 
   function goTo(index: number) {
@@ -42,63 +42,52 @@ export function CaptureScreen({ size, photos, onPhotosChange, onDone }: Props) {
     event.target.value = ''
   }
 
+  useWakeLock()
+  const toPreviousStep = step > 0 ? () => goTo(step - 1) : null
+  useBackGesture(file ? () => setFile(null) : (onCancel ?? toPreviousStep))
+
   return (
     <main className="screen">
-      {step === null ? (
-        <>
-          <h1>All six sides captured</h1>
-          <p>Tap a side to retake it.</p>
-        </>
+      <header className="step">
+        <TurnHint step={step} photos={photos} />
+        <div aria-live="polite">
+          <h1>
+            {CAPTURE_STEPS[step].name} <small>{step + 1} of 6</small>
+          </h1>
+          <p>
+            {file
+              ? 'Drag and pinch the photo until the cube fills the grid.'
+              : CAPTURE_STEPS[step].instruction}
+          </p>
+        </div>
+      </header>
+      {file ? (
+        <CropView size={size} file={file} onPhoto={savePhoto} onCancel={() => setFile(null)} />
       ) : (
-        <>
-          <header className="step">
-            <TurnHint step={step} photos={photos} />
-            <div aria-live="polite">
-              <h1>
-                {CAPTURE_STEPS[step].name} <small>{step + 1} of 6</small>
-              </h1>
-              <p>{CAPTURE_STEPS[step].instruction}</p>
-            </div>
-          </header>
-          {file ? (
-            <CropView size={size} file={file} onPhoto={savePhoto} onCancel={() => setFile(null)} />
-          ) : (
-            <CameraView
-              size={size}
-              onPhoto={savePhoto}
-              onPickFile={() => fileInput.current?.click()}
-            />
-          )}
-          <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFileChange} />
-        </>
+        <CameraView
+          size={size}
+          onPhoto={savePhoto}
+          onPickFile={() => fileInput.current?.click()}
+          onCancel={onCancel}
+        />
       )}
-      <ol className={step === null ? 'photos photos-large' : 'photos'}>
+      <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFileChange} />
+      <ol className="photos">
         {CAPTURE_STEPS.map(({ face, name }, i) => (
           <li key={face}>
             <button
               type="button"
               aria-label={photos[i] ? `Retake ${name}` : name}
               aria-current={i === step ? 'step' : undefined}
-              disabled={!photos[i] && i !== step && i !== nextMissing(photos)}
+              disabled={!photos[i] && i !== step && i !== nextMissing}
               onClick={() => goTo(i)}
             >
-              {photos[i] && <img src={photos[i]} alt="" />}
-              <span>{name}</span>
+              <span className="thumb">{photos[i] && <img src={photos[i]} alt="" />}</span>
+              {name}
             </button>
           </li>
         ))}
       </ol>
-      {step === null && (
-        <div className="actions">
-          <button
-            type="button"
-            className="primary"
-            onClick={() => onDone(photos.filter((photo) => photo !== null))}
-          >
-            Read colors
-          </button>
-        </div>
-      )}
     </main>
   )
 }

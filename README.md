@@ -10,7 +10,7 @@ The app is a PWA for phones, with no separate desktop layout. Everything is plan
 
 1. **Capture**: line up each of the 6 faces with an on-screen grid and take a photo, or upload images. The app shows how to turn the cube between shots.
 2. **Detect**: sample the middle of each sticker and group all stickers into 6 colors.
-3. **Review**: check the result on an unfolded cube and tap any sticker to correct it. Impossible cubes are flagged.
+3. **Review**: check all six sides next to your photos and tap any sticker to correct it. Impossible cubes are flagged.
 4. **Solve**: find the solution.
 5. **Follow along**: step forward and back through the moves on a 3D cube, described in plain words instead of move notation.
 

@@ -15,7 +15,7 @@ export const CAPTURE_STEPS: CaptureStep[] = [
   {
     face: 'F',
     name: 'Front',
-    instruction: 'Point any side at the camera. Keep your grip: only turn the cube as shown.',
+    instruction: 'Point any side at the camera. Keep the same grip for all six photos.',
     turn: { x: 0, y: 0 },
     quarterTurns: 0,
   },

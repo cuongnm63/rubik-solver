@@ -64,34 +64,36 @@ export function CropView({ size, file, onPhoto, onCancel }: Props) {
 
   return (
     <>
-      <div
-        className="stage stage-draggable"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-      >
-        {failed ? (
-          <div className="stage-message" role="alert">
-            <p>This file could not be opened as an image. Choose another one.</p>
-          </div>
-        ) : (
-          <GridFrame size={size}>
-            {image && crop && (
-              <img
-                src={image.src}
-                alt=""
-                draggable={false}
-                style={{
-                  width: percent(image.width / crop.side),
-                  height: percent(image.height / crop.side),
-                  left: percent(-crop.x / crop.side),
-                  top: percent(-crop.y / crop.side),
-                }}
-              />
-            )}
-          </GridFrame>
-        )}
+      <div className="content">
+        <div
+          className="stage stage-draggable"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+        >
+          {failed ? (
+            <div className="stage-message" role="alert">
+              <p>This file could not be opened as an image. Choose another one.</p>
+            </div>
+          ) : (
+            <GridFrame size={size}>
+              {image && crop && (
+                <img
+                  src={image.src}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    width: percent(image.width / crop.side),
+                    height: percent(image.height / crop.side),
+                    left: percent(-crop.x / crop.side),
+                    top: percent(-crop.y / crop.side),
+                  }}
+                />
+              )}
+            </GridFrame>
+          )}
+        </div>
       </div>
       <label className="zoom">
         Zoom

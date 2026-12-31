@@ -6,6 +6,7 @@ type Props = {
   size: number
   onPhoto: (photo: string) => void
   onPickFile: () => void
+  onCancel: (() => void) | null
 }
 
 function explain(error: unknown): string {
@@ -17,11 +18,12 @@ function explain(error: unknown): string {
   return 'The camera could not start. Close other apps that use it, or upload photos instead.'
 }
 
-export function CameraView({ size, onPhoto, onPickFile }: Props) {
+export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<'starting' | 'ready' | 'failed'>('starting')
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [shots, setShots] = useState(0)
 
   useEffect(() => {
     let stream: MediaStream | undefined
@@ -66,6 +68,7 @@ export function CameraView({ size, onPhoto, onPickFile }: Props) {
 
   function shoot() {
     const video = videoRef.current!
+    setShots(shots + 1)
     const side = Math.min(video.videoWidth, video.videoHeight) * FRAME_SHARE
     onPhoto(
       cutSquare(video, {
@@ -78,28 +81,31 @@ export function CameraView({ size, onPhoto, onPickFile }: Props) {
 
   return (
     <>
-      <div className="stage">
-        {status === 'failed' ? (
-          <div className="stage-message" role="alert">
-            <p>{error}</p>
-            <button type="button" onClick={() => setAttempt(attempt + 1)}>
-              Try again
-            </button>
-          </div>
-        ) : (
-          <>
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              onLoadedData={() => setStatus('ready')}
-            />
-            <GridFrame size={size} />
-          </>
-        )}
+      <div className="content">
+        <div className="stage">
+          {status === 'failed' ? (
+            <div className="stage-message" role="alert">
+              <p>{error}</p>
+              <button type="button" onClick={() => setAttempt(attempt + 1)}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <>
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                onLoadedData={() => setStatus('ready')}
+              />
+              <GridFrame size={size} />
+              {shots > 0 && <div key={shots} className="stage-flash" />}
+            </>
+          )}
+        </div>
       </div>
-      <div className="actions">
+      <div className="camera-actions">
         <button type="button" onClick={onPickFile}>
           Upload
         </button>
@@ -110,6 +116,11 @@ export function CameraView({ size, onPhoto, onPickFile }: Props) {
           disabled={status !== 'ready'}
           onClick={shoot}
         />
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
       </div>
     </>
   )
