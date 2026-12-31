@@ -1,0 +1,134 @@
+.cube3d {
+  --cube: min(50vw, 30dvh, 230px);
+  --cubie: calc(var(--cube) / var(--size));
+  display: grid;
+  place-items: center;
+  height: calc(var(--cube) * 1.75);
+  perspective: calc(var(--cube) * 5);
+}
+
+.cube3d-view {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform: rotateX(-26deg) rotateY(-32deg);
+  transform-style: preserve-3d;
+}
+
+.cubie,
+.turning-layer {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.cubie-face {
+  position: absolute;
+  top: calc(var(--cubie) / -2);
+  left: calc(var(--cubie) / -2);
+  box-sizing: border-box;
+  width: var(--cubie);
+  height: var(--cubie);
+  padding: calc(var(--cubie) * 0.05);
+  border-radius: 10%;
+  background: #050607;
+  backface-visibility: hidden;
+}
+
+.cubie-face .sticker {
+  display: block;
+  height: 100%;
+  border-radius: 10%;
+}
+
+.turning-layer {
+  animation: demonstrate-turn 3.2s ease-in-out infinite;
+}
+
+@keyframes demonstrate-turn {
+  0%,
+  35% {
+    transform: var(--start);
+  }
+  75%,
+  100% {
+    transform: var(--end);
+  }
+}
+
+.turn-arrow {
+  animation: show-arrow 3.2s infinite;
+  position: absolute;
+  top: calc(var(--cube) * -0.12);
+  left: calc(var(--cube) * -0.5);
+  width: var(--cube);
+  height: calc(var(--cube) * 0.24);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The turning layer would cut through the arrow, so it goes away first */
+@keyframes show-arrow {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  38%,
+  99% {
+    opacity: 0;
+  }
+}
+
+.turn-arrow-round {
+  top: calc(var(--cube) * -0.5);
+  height: var(--cube);
+}
+
+.turn-arrow path:first-child {
+  stroke: #050607;
+  stroke-width: 9;
+}
+
+.turn-arrow path:last-child {
+  stroke: #fff;
+  stroke-width: 5;
+}
+
+.progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #ffd22e;
+}
+
+.playback-text {
+  min-height: 9rem;
+  text-align: center;
+}
+
+.screen .playback-text h1 {
+  font-size: 1.625rem;
+  text-wrap: balance;
+}
+
+.screen .playback-actions {
+  grid-template-columns: 1fr 2fr;
+  gap: 12px;
+}
+
+.screen .playback-actions > * {
+  justify-self: stretch;
+  min-height: 60px;
+}
+
+.screen .actions.playback-actions > .primary {
+  justify-self: stretch;
+  grid-column: 2;
+  font-size: 1.125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turning-layer,
+  .turn-arrow {
+    animation: none;
+  }
+}

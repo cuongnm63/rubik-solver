@@ -2,9 +2,9 @@
 
 Take a photo of each side of a Rubik's cube, let the app read the colors, and follow the steps to solve it.
 
-Everything is planned to run in the browser: no server, no account, and photos never leave your device.
+The app is a PWA for phones, with no separate desktop layout. Everything is planned to run in the browser: no server, no account, and photos never leave your device.
 
-> **Status:** design stage. This repo has no application code yet. The 2x2 cube comes first, and 3x3 support is planned for later.
+> **Status:** early development. A 2x2 can be photographed, checked and solved by following a 3D cube one turn at a time. The 2x2 cube comes first, and 3x3 support is planned for later.
 
 ## How it will work
 
@@ -12,7 +12,7 @@ Everything is planned to run in the browser: no server, no account, and photos n
 2. **Detect**: sample the middle of each sticker and group all stickers into 6 colors.
 3. **Review**: check the result on an unfolded cube and tap any sticker to correct it. Impossible cubes are flagged.
 4. **Solve**: find the solution.
-5. **Follow along**: step forward and back through the moves on a 3D cube.
+5. **Follow along**: step forward and back through the moves on a 3D cube, described in plain words instead of move notation.
 
 ## Design notes
 
@@ -35,17 +35,26 @@ Capture, color detection, review and playback should take the cube size as a par
 
 ### Camera access
 
-Browsers only allow camera access on HTTPS or `localhost`. Testing on a phone over the local network needs HTTPS on the dev server; uploading images does not.
+Browsers only allow camera access on HTTPS or `localhost`. Testing on a phone over the local network needs HTTPS, which `npm run dev:phone` provides with a self-signed certificate (the browser shows a warning to accept). Uploading images does not need it.
 
 ## Tech stack
 
-Vite, React and TypeScript.
+Vite, React and TypeScript, with `vite-plugin-pwa` for installing and offline use, and Vitest for tests.
+
+```bash
+npm install
+npm run dev      # dev server
+npm run dev:phone  # dev server over HTTPS on the local network, for a phone's camera
+npm test         # tests
+npm run lint
+npm run build    # type-check and production build
+```
 
 ## Roadmap
 
-- [ ] Project setup
-- [ ] 2x2 cube model and solver
-- [ ] Guided capture and image upload
-- [ ] Color detection and manual correction
-- [ ] 3D step-by-step playback
+- [x] Project setup (mobile PWA)
+- [x] 2x2 cube model and solver
+- [x] Guided capture and image upload
+- [x] Color detection and manual correction
+- [x] 3D step-by-step playback
 - [ ] 3x3 support
