@@ -50,10 +50,9 @@ npm run dev:phone  # dev server over HTTPS on the local network, for a phone's c
 npm test         # tests
 npm run lint
 npm run build    # type-check and production build
-npm run package  # build, then zip it for upload to Cloudflare Workers
 ```
 
-The app is served from `/rubix-solve/`, set by `base` in `vite.config.ts`. The zip needs `_headers` next to the `rubix-solve` folder: Cloudflare's upload form drops a folder that everything is in.
+The app runs at https://codebyc.com/rubix-solve/. Every push to `main` is tested, built and deployed there by Cloudflare Workers Builds, using `wrangler.jsonc`. The path is set in both `vite.config.ts` and `wrangler.jsonc`.
 
 ## Roadmap
 
