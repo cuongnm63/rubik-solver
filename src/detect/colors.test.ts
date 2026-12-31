@@ -68,14 +68,22 @@ test('every color is used equally often even when the samples are ambiguous', ()
 
 test('sampleGrid reads the middle of each cell and ignores small glare spots', () => {
   const width = 40
-  const cells: Rgb[] = [[200, 10, 10], [10, 200, 10], [10, 10, 200], [200, 200, 10]]
+  const cells: Rgb[] = [
+    [200, 10, 10],
+    [10, 200, 10],
+    [10, 10, 200],
+    [200, 200, 10],
+  ]
   const pixels = new Uint8ClampedArray(width * width * 4)
   for (let y = 0; y < width; y++) {
     for (let x = 0; x < width; x++) {
       const border = x % 20 < 4 || x % 20 > 15 || y % 20 < 4 || y % 20 > 15
       const glare = x % 20 < 11 && x % 20 > 7 && y % 20 < 11 && y % 20 > 7
       const cell = cells[Math.floor(y / 20) * 2 + Math.floor(x / 20)]
-      pixels.set([...(border ? [0, 0, 0] : glare ? [255, 255, 255] : cell), 255], (y * width + x) * 4)
+      pixels.set(
+        [...(border ? [0, 0, 0] : glare ? [255, 255, 255] : cell), 255],
+        (y * width + x) * 4,
+      )
     }
   }
   expect(sampleGrid(pixels, width, 2)).toEqual(cells)

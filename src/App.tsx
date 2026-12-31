@@ -5,6 +5,7 @@ import type { Move } from './cube/cube'
 import { solveInWorker } from './cube/solveInWorker'
 import type { ColorName } from './detect/colors'
 import { readPhotos } from './detect/readPhotos'
+import { useText } from './i18n/language'
 import { PlaybackScreen } from './playback/PlaybackScreen'
 import { ReviewScreen } from './review/ReviewScreen'
 
@@ -13,6 +14,7 @@ const SIZE = 2
 const reasonOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause))
 
 export default function App() {
+  const text = useText()
   const [photos, setPhotos] = useState(noPhotos)
   const [stickers, setStickers] = useState<ColorName[] | null>(null)
   const [retaking, setRetaking] = useState<number | null>(null)
@@ -29,7 +31,7 @@ export default function App() {
       setStickers(await readPhotos(taken, SIZE))
       setRetaking(null)
     } catch (cause) {
-      setError(`The photos could not be read (${reasonOf(cause)}). Retake one to try again.`)
+      setError(text.capture.unreadable(reasonOf(cause)))
     }
   }
 
@@ -39,9 +41,9 @@ export default function App() {
     try {
       const result = await solveInWorker(cube)
       if (result.ok) setMoves(result.moves)
-      else setError(`This cube cannot be solved (${result.error}).`)
+      else setError(text.review.failed(result.error))
     } catch (cause) {
-      setError(`The solver failed (${reasonOf(cause)}).`)
+      setError(text.review.failed(reasonOf(cause)))
     } finally {
       setSolving(false)
     }

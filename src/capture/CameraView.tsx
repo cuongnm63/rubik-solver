@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { useText } from '../i18n/language'
+import type { CameraProblem } from '../i18n/text'
 import { FRAME_SHARE, GridFrame } from './GridFrame'
 import { cutSquare } from './photo'
 
@@ -9,19 +11,18 @@ type Props = {
   onCancel: (() => void) | null
 }
 
-function explain(error: unknown): string {
+function problemOf(error: unknown): CameraProblem {
   const name = error instanceof DOMException ? error.name : ''
-  if (name === 'NotAllowedError') {
-    return 'Camera access is blocked. Allow it in your browser settings, or upload photos instead.'
-  }
-  if (name === 'NotFoundError') return 'No camera found. Upload photos instead.'
-  return 'The camera could not start. Close other apps that use it, or upload photos instead.'
+  if (name === 'NotAllowedError') return 'blocked'
+  if (name === 'NotFoundError') return 'missing'
+  return 'busy'
 }
 
 export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
+  const text = useText()
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<'starting' | 'ready' | 'failed'>('starting')
-  const [error, setError] = useState('')
+  const [problem, setProblem] = useState<CameraProblem>('busy')
   const [attempt, setAttempt] = useState(0)
   const [shots, setShots] = useState(0)
 
@@ -29,9 +30,9 @@ export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
     let stream: MediaStream | undefined
     let cancelled = false
 
-    const fail = (message: string) => {
+    const fail = (reason: CameraProblem) => {
       if (cancelled) return
-      setError(message)
+      setProblem(reason)
       setStatus('failed')
     }
 
@@ -39,7 +40,7 @@ export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
       setStatus('starting')
       // Browsers leave mediaDevices undefined on plain HTTP
       if (!navigator.mediaDevices) {
-        fail('The camera needs a secure (HTTPS) connection. Upload photos instead.')
+        fail('insecure')
         return
       }
       try {
@@ -52,10 +53,10 @@ export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
           return
         }
         stream = started
-        started.getVideoTracks()[0].onended = () => fail('The camera stopped.')
+        started.getVideoTracks()[0].onended = () => fail('stopped')
         videoRef.current!.srcObject = started
       } catch (cause) {
-        fail(explain(cause))
+        fail(problemOf(cause))
       }
     }
 
@@ -85,9 +86,9 @@ export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
         <div className="stage">
           {status === 'failed' ? (
             <div className="stage-message" role="alert">
-              <p>{error}</p>
+              <p>{text.capture.camera[problem]}</p>
               <button type="button" onClick={() => setAttempt(attempt + 1)}>
-                Try again
+                {text.capture.tryAgain}
               </button>
             </div>
           ) : (
@@ -107,18 +108,18 @@ export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
       </div>
       <div className="camera-actions">
         <button type="button" onClick={onPickFile}>
-          Upload
+          {text.capture.upload}
         </button>
         <button
           type="button"
           className="shutter"
-          aria-label="Take photo"
+          aria-label={text.capture.takePhoto}
           disabled={status !== 'ready'}
           onClick={shoot}
         />
         {onCancel && (
           <button type="button" onClick={onCancel}>
-            Cancel
+            {text.cancel}
           </button>
         )}
       </div>

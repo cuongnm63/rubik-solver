@@ -17,6 +17,7 @@
 }
 
 .cubie,
+.still-part,
 .turning-layer {
   position: absolute;
   transform-style: preserve-3d;
@@ -41,23 +42,40 @@
   border-radius: 10%;
 }
 
-.turning-layer {
-  animation: demonstrate-turn 3.2s ease-in-out infinite;
+.still-part-dim .sticker {
+  opacity: 0.35;
 }
 
-@keyframes demonstrate-turn {
+.motion-show {
+  animation: show-turn 2.8s ease-in-out;
+}
+
+.motion-turn {
+  animation: make-turn 700ms ease-in-out forwards;
+}
+
+@keyframes show-turn {
   0%,
-  35% {
+  100% {
     transform: var(--start);
   }
-  75%,
-  100% {
+  40%,
+  65% {
+    transform: var(--end);
+  }
+}
+
+@keyframes make-turn {
+  from {
+    transform: var(--start);
+  }
+  to {
     transform: var(--end);
   }
 }
 
 .turn-arrow {
-  animation: show-arrow 3.2s infinite;
+  animation: pulse-arrow 1.2s ease-in-out infinite alternate;
   position: absolute;
   top: calc(var(--cube) * -0.12);
   left: calc(var(--cube) * -0.5);
@@ -68,15 +86,9 @@
   stroke-linejoin: round;
 }
 
-/* The turning layer would cut through the arrow, so it goes away first */
-@keyframes show-arrow {
-  0%,
-  30% {
-    opacity: 1;
-  }
-  38%,
-  99% {
-    opacity: 0;
+@keyframes pulse-arrow {
+  to {
+    opacity: 0.55;
   }
 }
 
@@ -87,12 +99,12 @@
 
 .turn-arrow path:first-child {
   stroke: #050607;
-  stroke-width: 9;
+  stroke-width: 12;
 }
 
 .turn-arrow path:last-child {
   stroke: #fff;
-  stroke-width: 5;
+  stroke-width: 7;
 }
 
 .progress {
@@ -102,7 +114,7 @@
 }
 
 .playback-text {
-  min-height: 8.5rem;
+  min-height: 5.5rem;
   text-align: center;
 }
 
@@ -111,8 +123,16 @@
   text-wrap: balance;
 }
 
+.screen .step-actions {
+  grid-template-columns: auto auto 1fr;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .turning-layer,
+  /* Not `none`: the next step waits for the turn to end */
+  .motion-turn {
+    animation-duration: 1ms;
+  }
+
   .turn-arrow {
     animation: none;
   }

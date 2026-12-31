@@ -5,6 +5,10 @@
   min-height: 96px;
 }
 
+.step > :last-child {
+  flex: 1;
+}
+
 .stage {
   position: relative;
   width: min(100cqw, 100cqh);

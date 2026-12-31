@@ -1,4 +1,5 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
+import { useText } from '../i18n/language'
 import { cropSquare, initialView, MAX_ZOOM, pan, type View, zoomTo } from './crop'
 import { FRAME_SHARE, GridFrame } from './GridFrame'
 import { cutSquare } from './photo'
@@ -15,6 +16,7 @@ type Point = { x: number; y: number }
 const percent = (share: number) => `${share * 100}%`
 
 export function CropView({ size, file, onPhoto, onCancel }: Props) {
+  const text = useText()
   const [image, setImage] = useState<HTMLImageElement | null>(null)
   const [view, setView] = useState<View | null>(null)
   const [failed, setFailed] = useState(false)
@@ -74,7 +76,7 @@ export function CropView({ size, file, onPhoto, onCancel }: Props) {
         >
           {failed ? (
             <div className="stage-message" role="alert">
-              <p>This file could not be opened as an image. Choose another one.</p>
+              <p>{text.capture.notAnImage}</p>
             </div>
           ) : (
             <GridFrame size={size}>
@@ -96,7 +98,7 @@ export function CropView({ size, file, onPhoto, onCancel }: Props) {
         </div>
       </div>
       <label className="zoom">
-        Zoom
+        {text.capture.zoom}
         <input
           type="range"
           min={1}
@@ -112,7 +114,7 @@ export function CropView({ size, file, onPhoto, onCancel }: Props) {
       </label>
       <div className="actions">
         <button type="button" onClick={onCancel}>
-          Cancel
+          {text.cancel}
         </button>
         <button
           type="button"
@@ -120,7 +122,7 @@ export function CropView({ size, file, onPhoto, onCancel }: Props) {
           disabled={!crop}
           onClick={() => image && crop && onPhoto(cutSquare(image, crop))}
         >
-          Use photo
+          {text.capture.usePhoto}
         </button>
       </div>
     </>

@@ -3,6 +3,9 @@ import { CAPTURE_STEPS } from '../capture/steps'
 import { FACES } from '../cube/cube'
 import { checkCube2x2 } from '../cube/solve2x2'
 import { COLOR_NAMES, type ColorName } from '../detect/colors'
+import { LanguageButton } from '../i18n/LanguageButton'
+import { useText } from '../i18n/language'
+import type { Text } from '../i18n/text'
 import { useBackGesture } from '../ui/useBackGesture'
 import { describeCounts, extraStickers } from './colorCounts'
 import './review.css'
@@ -18,17 +21,10 @@ type Props = {
   onSolve: () => void
 }
 
-function describeProblem(stickers: readonly ColorName[]): string | null {
-  switch (checkCube2x2(stickers)) {
-    case 'color-count':
-      return describeCounts(stickers)
-    case 'impossible-corner':
-      return 'No real cube has these colors. Look for two that are swapped.'
-    case 'twisted-corner':
-      return 'One corner is twisted. Check its colors, then the cube itself.'
-    case null:
-      return null
-  }
+function describeProblem(stickers: readonly ColorName[], text: Text): string | null {
+  const problem = checkCube2x2(stickers)
+  if (problem === null) return null
+  return problem === 'color-count' ? describeCounts(stickers, text) : text.review.problems[problem]
 }
 
 export function ReviewScreen({
@@ -41,14 +37,15 @@ export function ReviewScreen({
   onRetake,
   onSolve,
 }: Props) {
+  const text = useText()
   const perFace = size * size
   const [selected, setSelected] = useState(FACES.indexOf(CAPTURE_STEPS[0].face) * perFace)
-  const problem = describeProblem(stickers)
+  const problem = describeProblem(stickers, text)
 
   const selectedStep = CAPTURE_STEPS.findIndex(
     ({ face }) => face === FACES[Math.floor(selected / perFace)],
   )
-  const { quarterTurns, name: selectedName } = CAPTURE_STEPS[selectedStep]
+  const { quarterTurns, face: selectedFace } = CAPTURE_STEPS[selectedStep]
   const cell = selected % perFace
 
   useBackGesture(() => onRetake(selectedStep))
@@ -56,9 +53,12 @@ export function ReviewScreen({
   return (
     <main className="screen review">
       <header>
-        <h1>Check the colors</h1>
+        <div className="title-row">
+          <h1>{text.review.title}</h1>
+          <LanguageButton />
+        </div>
         <p className={problem || error ? 'message problem' : 'message'} role="status">
-          {problem ?? error ?? 'Something wrong? Tap the sticker, then its real color.'}
+          {problem ?? error ?? text.review.help}
         </p>
       </header>
 
@@ -82,13 +82,17 @@ export function ReviewScreen({
                       type="button"
                       className="sticker"
                       data-color={color}
-                      aria-label={`${step.name} sticker ${i + 1}, ${color}`}
+                      aria-label={text.review.sticker(
+                        text.sides[step.face],
+                        i + 1,
+                        text.colors[color],
+                      )}
                       aria-pressed={first + i === selected}
                       onClick={() => setSelected(first + i)}
                     />
                   ))}
                 </div>
-                <h2>{step.name}</h2>
+                <h2>{text.sides[step.face]}</h2>
               </section>
             )
           })}
@@ -99,7 +103,7 @@ export function ReviewScreen({
         <div className="editor-photo" style={{ rotate: `${quarterTurns * -90}deg` }}>
           <img
             src={photos[selectedStep]}
-            alt={`Your photo of the ${selectedName.toLowerCase()} side`}
+            alt={text.review.photoOf(text.sides[selectedFace])}
             style={{ rotate: `${quarterTurns * 90}deg` }}
           />
           <span
@@ -122,7 +126,7 @@ export function ReviewScreen({
                 aria-pressed={stickers[selected] === color}
                 onClick={() => onChange(stickers.map((old, i) => (i === selected ? color : old)))}
               >
-                {color}
+                {text.colors[color]}
                 {extra !== 0 && <b>{extra > 0 ? `+${extra}` : `−${-extra}`}</b>}
               </button>
             )
@@ -132,7 +136,7 @@ export function ReviewScreen({
 
       <div className="actions">
         <button type="button" onClick={() => onRetake(selectedStep)}>
-          Retake side
+          {text.review.retakeSide}
         </button>
         <button
           type="button"
@@ -140,7 +144,7 @@ export function ReviewScreen({
           disabled={problem !== null || solving}
           onClick={onSolve}
         >
-          {solving ? 'Solving…' : 'Solve'}
+          {solving ? text.review.solving : text.review.solve}
         </button>
       </div>
     </main>

@@ -14,6 +14,8 @@ The app is a PWA for phones, with no separate desktop layout. Everything is plan
 4. **Solve**: find the solution.
 5. **Follow along**: step forward and back through the moves on a 3D cube, described in plain words instead of move notation.
 
+The app speaks English and Vietnamese. It follows the phone's language, and a button on every screen switches. All wording is in `src/i18n/text.ts`.
+
 ## Design notes
 
 ### Capture order matters

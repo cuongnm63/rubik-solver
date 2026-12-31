@@ -2,8 +2,6 @@ import { FACES, type Face } from '../cube/cube'
 
 export type CaptureStep = {
   face: Face
-  name: string
-  instruction: string
   /** Whole-cube rotation in CSS degrees that brings this face to the front. */
   turn: { x: number; y: number }
   /** Clockwise quarter turns that make the photo upright. */
@@ -14,43 +12,31 @@ export type CaptureStep = {
 export const CAPTURE_STEPS: CaptureStep[] = [
   {
     face: 'F',
-    name: 'Front',
-    instruction: 'Point any side at the camera. Keep the same grip for all six photos.',
     turn: { x: 0, y: 0 },
     quarterTurns: 0,
   },
   {
     face: 'R',
-    name: 'Right',
-    instruction: 'Turn the whole cube left, so its right side faces the camera.',
     turn: { x: 0, y: -90 },
     quarterTurns: 0,
   },
   {
     face: 'B',
-    name: 'Back',
-    instruction: 'Turn the whole cube left again.',
     turn: { x: 0, y: -180 },
     quarterTurns: 0,
   },
   {
     face: 'L',
-    name: 'Left',
-    instruction: 'Turn the whole cube left one more time.',
     turn: { x: 0, y: -270 },
     quarterTurns: 0,
   },
   {
     face: 'U',
-    name: 'Top',
-    instruction: 'Tip the cube forward, so its top faces the camera.',
     turn: { x: -90, y: -270 },
     quarterTurns: 1,
   },
   {
     face: 'D',
-    name: 'Bottom',
-    instruction: 'Tip the cube back twice, so its bottom faces the camera.',
     turn: { x: 90, y: -270 },
     quarterTurns: 3,
   },

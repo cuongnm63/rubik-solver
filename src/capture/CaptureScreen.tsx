@@ -1,4 +1,6 @@
 import { type ChangeEvent, useRef, useState } from 'react'
+import { LanguageButton } from '../i18n/LanguageButton'
+import { useText } from '../i18n/language'
 import { useBackGesture } from '../ui/useBackGesture'
 import { useWakeLock } from '../ui/useWakeLock'
 import { CameraView } from './CameraView'
@@ -18,6 +20,7 @@ type Props = {
 }
 
 export function CaptureScreen({ size, photos, firstStep, error, onPhotosChange, onCancel }: Props) {
+  const text = useText()
   const [step, setStep] = useState(firstStep)
   const [file, setFile] = useState<File | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -52,15 +55,14 @@ export function CaptureScreen({ size, photos, firstStep, error, onPhotosChange, 
       <header className="step">
         <TurnHint step={step} photos={photos} />
         <div aria-live="polite">
-          <h1>
-            {CAPTURE_STEPS[step].name} <small>{step + 1} of 6</small>
-          </h1>
+          <div className="title-row">
+            <h1>
+              {text.capture.title(text.sides[CAPTURE_STEPS[step].face])} <small>{step + 1}/6</small>
+            </h1>
+            <LanguageButton />
+          </div>
           {error && <p className="problem">{error}</p>}
-          <p>
-            {file
-              ? 'Drag and pinch the photo until the cube fills the grid.'
-              : CAPTURE_STEPS[step].instruction}
-          </p>
+          <p>{file ? text.capture.adjust : text.capture.instructions[CAPTURE_STEPS[step].face]}</p>
         </div>
       </header>
       {file ? (
@@ -75,17 +77,17 @@ export function CaptureScreen({ size, photos, firstStep, error, onPhotosChange, 
       )}
       <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFileChange} />
       <ol className="photos">
-        {CAPTURE_STEPS.map(({ face, name }, i) => (
+        {CAPTURE_STEPS.map(({ face }, i) => (
           <li key={face}>
             <button
               type="button"
-              aria-label={photos[i] ? `Retake ${name}` : name}
+              aria-label={photos[i] ? text.capture.retake(text.sides[face]) : text.sides[face]}
               aria-current={i === step ? 'step' : undefined}
               disabled={!photos[i] && i !== step && i !== nextMissing}
               onClick={() => goTo(i)}
             >
               <span className="thumb">{photos[i] && <img src={photos[i]} alt="" />}</span>
-              {name}
+              {text.sides[face]}
             </button>
           </li>
         ))}

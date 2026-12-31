@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
-import { FACE_NORMALS, FACES, type Face, type Move } from '../cube/cube'
+import { FACE_NORMALS, FACES, type Face } from '../cube/cube'
 import type { ColorName } from '../detect/colors'
 import './playback.css'
 import { TurnArrow } from './TurnArrow'
-import { type Cubie, isInLayer, splitIntoCubies, turnDegrees } from './turns'
+import { type Cubie, isInLayer, type QuarterTurn, splitIntoCubies, turnDegrees } from './turns'
 
 const FACE_ROTATION: Record<Face, string> = {
   F: '',
@@ -31,42 +31,51 @@ function CubieView({ cubie }: { cubie: Cubie<ColorName> }) {
   )
 }
 
+/** `show` turns the layer and brings it back. `turn` leaves it turned. */
+export type Motion = 'none' | 'show' | 'turn'
+
 type Props = {
   stickers: readonly ColorName[]
-  /** The turn to demonstrate over and over. The cube stands still without it. */
-  move?: Move
+  /** The next turn: its layer stands out, with an arrow on it. */
+  turn?: QuarterTurn
+  motion?: Motion
+  onMotionEnd?: () => void
 }
 
-export function Cube3D({ stickers, move }: Props) {
+export function Cube3D({ stickers, turn, motion = 'none', onMotionEnd }: Props) {
   const size = Math.sqrt(stickers.length / 6)
   const cubies = splitIntoCubies(stickers)
-  const turning = move ? cubies.filter((c) => isInLayer(c, move[0] as Face, size)) : []
+  const turning = turn ? cubies.filter((c) => isInLayer(c, turn[0] as Face, size)) : []
   const still = cubies.filter((cubie) => !turning.includes(cubie))
   const render = (cubie: Cubie<ColorName>) => (
     <CubieView key={cubie.position.join()} cubie={cubie} />
   )
 
-  let turn: CSSProperties | undefined
-  if (move) {
-    const [x, y, z] = FACE_NORMALS[move[0] as Face]
+  let rotation: CSSProperties | undefined
+  if (turn) {
+    const [x, y, z] = FACE_NORMALS[turn[0] as Face]
     // CSS y points down
     const axis = `${x}, ${-y}, ${z}`
-    turn = {
+    rotation = {
       '--start': `rotate3d(${axis}, 0deg)`,
-      '--end': `rotate3d(${axis}, ${turnDegrees(move)}deg)`,
+      '--end': `rotate3d(${axis}, ${turnDegrees(turn)}deg)`,
     } as CSSProperties
   }
 
   return (
     <div className="cube3d" style={{ '--size': size } as CSSProperties} aria-hidden="true">
       <div className="cube3d-view">
-        {still.map(render)}
-        {move && (
-          <div className="turning-layer" style={turn}>
+        <div className={turn ? 'still-part still-part-dim' : 'still-part'}>{still.map(render)}</div>
+        {turn && (
+          <div
+            className={`turning-layer motion-${motion}`}
+            style={rotation}
+            onAnimationEnd={onMotionEnd}
+          >
             {turning.map(render)}
           </div>
         )}
-        {move && <TurnArrow move={move} />}
+        {turn && motion === 'none' && <TurnArrow turn={turn} />}
       </div>
     </div>
   )

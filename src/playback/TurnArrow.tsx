@@ -1,5 +1,5 @@
-import type { Face, Move } from '../cube/cube'
-import { turnDegrees } from './turns'
+import type { Face } from '../cube/cube'
+import { type QuarterTurn, turnDegrees } from './turns'
 
 // Side of the front the arrow lies on, and the way it points on a clockwise turn
 const STRAIGHT: Partial<Record<Face, { x: number; y: number; angle: number }>> = {
@@ -10,10 +10,10 @@ const STRAIGHT: Partial<Record<Face, { x: number; y: number; angle: number }>> =
 }
 
 /** An arrow lying on the front of the cube that shows which way to turn. */
-export function TurnArrow({ move }: { move: Move }) {
-  const face = move[0] as Face
+export function TurnArrow({ turn }: { turn: QuarterTurn }) {
+  const face = turn[0] as Face
   if (face === 'B') return null
-  const reversed = turnDegrees(move) < 0
+  const reversed = turnDegrees(turn) < 0
   const straight = STRAIGHT[face]
 
   if (!straight) {

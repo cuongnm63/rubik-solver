@@ -24,9 +24,7 @@ function randomMoves(seed: number, length: number): Move[] {
 test('number of states at each distance matches the known 2x2 distribution', () => {
   const counts = Array(12).fill(0)
   for (const d of distanceTable()) counts[d]++
-  expect(counts).toEqual([
-    1, 9, 54, 321, 1847, 9992, 50136, 227536, 870072, 1887748, 623800, 2644,
-  ])
+  expect(counts).toEqual([1, 9, 54, 321, 1847, 9992, 50136, 227536, 870072, 1887748, 623800, 2644])
 })
 
 test('a solved cube needs no moves', () => {
