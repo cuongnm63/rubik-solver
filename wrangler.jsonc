@@ -1,0 +1,8 @@
+{
+  "name": "rubik-solver",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "codebyc.com/rubix-solve*", "zone_name": "codebyc.com" }],
+  "assets": { "directory": "./dist" }
+}

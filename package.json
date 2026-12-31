@@ -5,12 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && cp cloudflare/_headers dist/",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "dev:phone": "vite --host --mode phone",
-    "package": "npm run build && cp cloudflare/_headers dist/ && cd dist && rm -f rubix-solve.zip && zip -qrX rubix-solve.zip _headers rubix-solve"
+    "dev:phone": "vite --host --mode phone"
   },
   "dependencies": {
     "react": "^19.3.1",
