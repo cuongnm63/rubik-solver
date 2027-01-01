@@ -1,4 +1,5 @@
-import { solve2x2, type SolveResult } from './solve2x2'
+import type { SolveResult } from './solution'
+import { solveCube } from './solver'
 
 function runWorker(stickers: readonly string[]): Promise<SolveResult> {
   return new Promise((resolve, reject) => {
@@ -15,12 +16,12 @@ function runWorker(stickers: readonly string[]): Promise<SolveResult> {
   })
 }
 
-/** Solves off the main thread: the first solve builds a table of 3.7 million states. */
+/** Solves off the main thread: the solver first builds tables of millions of states. */
 export async function solveInWorker(stickers: readonly string[]): Promise<SolveResult> {
   try {
     return await runWorker(stickers)
   } catch {
     // The worker file is gone when the site was updated while this page was open
-    return solve2x2(stickers)
+    return solveCube(stickers)
   }
 }

@@ -83,11 +83,22 @@ function farthestPoints(points: readonly Point[], first: number, count: number):
   return chosen
 }
 
-/** Splits the points into equal groups around the given centers, then improves them by swapping. */
-function equalGroups(points: readonly Point[], seeds: readonly Point[]) {
+/**
+ * Splits the points into equal groups around the given seeds, then improves them by swapping.
+ * Each fixed point stays in the group of the seed with the same position.
+ */
+function equalGroups(
+  points: readonly Point[],
+  seeds: readonly Point[],
+  fixed: readonly number[] = [],
+) {
   const capacity = points.length / seeds.length
   const groups = Array<number>(points.length).fill(-1)
   const filled = seeds.map(() => 0)
+  fixed.forEach((i, g) => {
+    groups[i] = g
+    filled[g]++
+  })
   const choices = points
     .flatMap((point, i) => seeds.map((seed, g) => ({ i, g, cost: distance(point, seed) })))
     .sort((a, b) => a.cost - b.cost)
@@ -103,7 +114,9 @@ function equalGroups(points: readonly Point[], seeds: readonly Point[]) {
     swapped = false
     centers = seeds.map((_, g) => mean(points.filter((_, i) => groups[i] === g)))
     for (let i = 0; i < points.length; i++) {
+      if (fixed.includes(i)) continue
       for (let j = i + 1; j < points.length; j++) {
+        if (fixed.includes(j)) continue
         const [a, b] = [centers[groups[i]], centers[groups[j]]]
         const now = distance(points[i], a) + distance(points[j], b)
         const after = distance(points[i], b) + distance(points[j], a)
@@ -150,13 +163,22 @@ function nameGroups(groupColors: readonly Rgb[]): ColorName[] {
     .reduce((best, candidate) => (candidate.cost < best.cost ? candidate : best)).names
 }
 
+/** A 3x3 has one center of each color. A 2x2 has no centers. */
+function centersOf(count: number): number[] {
+  const perFace = count / COLOR_NAMES.length
+  return perFace % 2 === 0 ? [] : COLOR_NAMES.map((_, f) => f * perFace + (perFace - 1) / 2)
+}
+
 /** Splits all stickers of a cube into 6 equal groups by comparing them with each other. */
 export function detectColors(samples: readonly Rgb[]): ColorName[] {
   const linear = samples.map(linearRgb)
   const points = linear.map(toPoint)
-  const { groups } = points
+  const centers = centersOf(points.length)
+  const candidates = points
     .map((_, first) => equalGroups(points, farthestPoints(points, first, COLOR_NAMES.length)))
-    .reduce((best, candidate) => (candidate.cost < best.cost ? candidate : best))
+    .filter(({ groups }) => new Set(centers.map((i) => groups[i])).size === centers.length)
+  if (centers.length > 0) candidates.push(equalGroups(points, centers.map((i) => points[i]), centers))
+  const { groups } = candidates.reduce((best, other) => (other.cost < best.cost ? other : best))
   const names = nameGroups(
     COLOR_NAMES.map((_, group) => mean(linear.filter((_, i) => groups[i] === group))),
   )

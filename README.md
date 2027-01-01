@@ -4,11 +4,11 @@ Take a photo of each side of a Rubik's cube, let the app read the colors, and fo
 
 The app is a PWA for phones, with no separate desktop layout. Everything is planned to run in the browser: no server, no account, and photos never leave your device.
 
-> **Status:** early development. A 2x2 can be photographed, checked and solved by following a 3D cube one turn at a time. The 2x2 cube comes first, and 3x3 support is planned for later.
+> **Status:** early development. A 2x2 or 3x3 can be photographed, checked and solved by following a 3D cube one turn at a time.
 
 ## How it will work
 
-1. **Capture**: line up each of the 6 faces with an on-screen grid and take a photo, or upload images. The app shows how to turn the cube between shots.
+1. **Capture**: choose 2x2 or 3x3, then line up each of the 6 faces with an on-screen grid and take a photo, or upload images. The app shows how to turn the cube between shots.
 2. **Detect**: sample the middle of each sticker and group all stickers into 6 colors.
 3. **Review**: check all six sides next to your photos and tap any sticker to correct it. Impossible cubes are flagged.
 4. **Solve**: find the solution.
@@ -20,20 +20,20 @@ The app speaks English and Vietnamese. It follows the phone's language, and a bu
 
 ### Capture order matters
 
-A 2x2 has no fixed center stickers, so a photo alone does not say which face it is or which way up it was held. The app therefore guides the capture order and orientation.
+A photo alone does not say which way up a side was held, and on a 2x2, which has no fixed centers, not even which side it is. The app therefore guides the capture order and orientation.
 
 ### Color detection
 
-Lighting shifts colors, and red/orange and white/yellow are easy to confuse. Instead of comparing against a fixed palette, the app compares stickers with each other: on a 2x2, the 24 stickers must split into 6 groups of exactly 4. Detection will not always be perfect, which is why there is a review step.
+Lighting shifts colors, and red/orange and white/yellow are easy to confuse. Instead of comparing against a fixed palette, the app compares stickers with each other: on a 2x2, the 24 stickers must split into 6 groups of exactly 4. On a 3x3 it is 54 stickers in groups of 9, and the six centers must all differ. Detection will not always be perfect, which is why there is a review step.
 
 ### Solving
 
 | Cube | States | Approach |
 | --- | --- | --- |
 | 2x2 | 3,674,160 | Shortest solution, at most 11 moves (a half turn counts as one move) |
-| 3x3 | about 4.3 × 10^19 | To be decided; needs a different algorithm, such as Kociemba's two-phase |
+| 3x3 | about 4.3 × 10^19 | Kociemba's two-phase algorithm, searching for few quarter turns: usually 24 to 28, not always the fewest |
 
-Capture, color detection, review and playback should take the cube size as a parameter, so that adding 3x3 mostly means adding a solver.
+Capture, color detection, review and playback take the cube size as a parameter. `src/cube/solver.ts` picks the solver.
 
 ### Camera access
 
@@ -61,4 +61,4 @@ The app runs at https://codebyc.com/rubix-solve/. Every push to `main` is tested
 - [x] Guided capture and image upload
 - [x] Color detection and manual correction
 - [x] 3D step-by-step playback
-- [ ] 3x3 support
+- [x] 3x3 support

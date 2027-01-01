@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import type { CubeSize } from '../capture/cubeSize'
+import { SizePicker } from '../capture/SizePicker'
 import { CAPTURE_STEPS } from '../capture/steps'
 import { FACES } from '../cube/cube'
-import { checkCube2x2 } from '../cube/solve2x2'
+import { checkCube } from '../cube/solver'
 import { COLOR_NAMES, type ColorName } from '../detect/colors'
 import { LanguageButton } from '../i18n/LanguageButton'
 import { useText } from '../i18n/language'
@@ -11,18 +13,19 @@ import { describeCounts, extraStickers } from './colorCounts'
 import './review.css'
 
 type Props = {
-  size: number
+  size: CubeSize
   photos: readonly string[]
   stickers: readonly ColorName[]
   solving: boolean
   error: string | null
+  onSizeChange: (size: CubeSize) => void
   onChange: (stickers: ColorName[]) => void
   onRetake: (step: number) => void
   onSolve: () => void
 }
 
 function describeProblem(stickers: readonly ColorName[], text: Text): string | null {
-  const problem = checkCube2x2(stickers)
+  const problem = checkCube(stickers)
   if (problem === null) return null
   return problem === 'color-count' ? describeCounts(stickers, text) : text.review.problems[problem]
 }
@@ -33,6 +36,7 @@ export function ReviewScreen({
   stickers,
   solving,
   error,
+  onSizeChange,
   onChange,
   onRetake,
   onSolve,
@@ -51,10 +55,11 @@ export function ReviewScreen({
   useBackGesture(() => onRetake(selectedStep))
 
   return (
-    <main className="screen review">
+    <main className="screen review" inert={solving}>
       <header>
         <div className="title-row">
           <h1>{text.review.title}</h1>
+          <SizePicker size={size} onChange={onSizeChange} />
           <LanguageButton />
         </div>
         <p className={problem || error ? 'message problem' : 'message'} role="status">

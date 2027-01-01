@@ -1,0 +1,23 @@
+.size-picker {
+  display: flex;
+  flex: none;
+  border-radius: 12px;
+  background: #2a2e35;
+}
+
+.screen .size-picker button {
+  min-width: 46px;
+  padding: 0 8px;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.screen .size-picker [aria-pressed='true'] {
+  background: #ffd22e;
+  color: #14161a;
+}
+
+.title-row .size-picker {
+  margin-left: auto;
+}

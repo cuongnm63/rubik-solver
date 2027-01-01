@@ -1,7 +1,12 @@
 import { applyMoves, type Face, type Move, solvedCube } from './cube'
+import {
+  rankOrientations,
+  rankPermutation,
+  unrankOrientations,
+  unrankPermutation,
+} from './ranking'
+import { hasEvenColors, type SolveError, type SolveResult } from './solution'
 
-export type SolveError = 'color-count' | 'impossible-corner' | 'twisted-corner'
-export type SolveResult = { ok: true; moves: Move[] } | { ok: false; error: SolveError }
 
 type Cubies = { pieces: number[]; twists: number[] }
 
@@ -65,40 +70,6 @@ function readCubies(faces: readonly Face[]): Cubies | null {
   return { pieces, twists }
 }
 
-function rankPermutation(pieces: readonly number[]): number {
-  let rank = 0
-  for (let i = 0; i < 7; i++) {
-    let smaller = 0
-    for (let j = i + 1; j < 7; j++) if (pieces[j] < pieces[i]) smaller++
-    rank = rank * (7 - i) + smaller
-  }
-  return rank
-}
-
-function unrankPermutation(rank: number): number[] {
-  const digits: number[] = []
-  for (let base = 1; base <= 7; base++) {
-    digits.unshift(rank % base)
-    rank = Math.floor(rank / base)
-  }
-  const left = [0, 1, 2, 3, 4, 5, 6]
-  return digits.map((digit) => left.splice(digit, 1)[0])
-}
-
-const rankTwists = (twists: readonly number[]) =>
-  twists.slice(0, 6).reduce((rank, twist) => rank * 3 + twist, 0)
-
-function unrankTwists(rank: number): number[] {
-  const twists: number[] = []
-  let sum = 0
-  for (let i = 0; i < 6; i++) {
-    twists.unshift(rank % 3)
-    sum += rank % 3
-    rank = Math.floor(rank / 3)
-  }
-  return [...twists, (3 - (sum % 3)) % 3]
-}
-
 type Tables = { permutation: Uint16Array; twist: Uint16Array; distance: Uint8Array }
 
 function buildTables(): Tables {
@@ -108,13 +79,14 @@ function buildTables(): Tables {
     const turned = readCubies(applyMoves(SOLVED, [move]))!
     const from = turned.pieces.slice(0, 7)
     for (let p = 0; p < PERMUTATIONS; p++) {
-      const pieces = unrankPermutation(p)
+      const pieces = unrankPermutation(p, 7)
       permutation[p * MOVES.length + m] = rankPermutation(from.map((i) => pieces[i]))
     }
     for (let t = 0; t < TWISTS; t++) {
-      const twists = unrankTwists(t)
-      twist[t * MOVES.length + m] = rankTwists(
+      const twists = unrankOrientations(t, 7, 3)
+      twist[t * MOVES.length + m] = rankOrientations(
         from.map((i, to) => (twists[i] + turned.twists[to]) % 3),
+        3,
       )
     }
   })
@@ -144,13 +116,11 @@ const tables = () => (cachedTables ??= buildTables())
 export const distanceTable = (): Uint8Array => tables().distance
 
 function parseCube<T>(stickers: readonly T[]): Cubies | SolveError {
-  const counts = new Map<T, number>()
-  for (const color of stickers) counts.set(color, (counts.get(color) ?? 0) + 1)
-  if (counts.size !== 6 || [...counts.values()].some((count) => count !== 4)) return 'color-count'
+  if (!hasEvenColors(stickers, 2)) return 'color-count'
 
   const faces = toFaces(stickers)
   const cubies = faces && readCubies(faces)
-  if (!cubies) return 'impossible-corner'
+  if (!cubies) return 'impossible-piece'
   if (cubies.twists.reduce((sum, twist) => sum + twist, 0) % 3 !== 0) return 'twisted-corner'
   return cubies
 }
@@ -167,8 +137,8 @@ export function solve2x2<T>(stickers: readonly T[]): SolveResult {
   if (typeof cube === 'string') return { ok: false, error: cube }
 
   const { permutation, twist, distance } = tables()
-  let p = rankPermutation(cube.pieces)
-  let t = rankTwists(cube.twists)
+  let p = rankPermutation(cube.pieces.slice(0, 7))
+  let t = rankOrientations(cube.twists.slice(0, 7), 3)
   const moves: Move[] = []
   for (let left = distance[p * TWISTS + t]; left > 0; left--) {
     const m = MOVES.findIndex((_, i) => {

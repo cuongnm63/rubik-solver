@@ -1,22 +1,21 @@
 import type { Face } from '../cube/cube'
 import { type QuarterTurn, turnDegrees } from './turns'
 
-// Side of the front the arrow lies on, and the way it points on a clockwise turn
-const STRAIGHT: Partial<Record<Face, { x: number; y: number; angle: number }>> = {
+// Side of the front (of the top, for the back) the arrow lies on, and the way it points on a clockwise turn
+const STRAIGHT: Record<Exclude<Face, 'F'>, { x: number; y: number; angle: number }> = {
   U: { x: 0, y: -1, angle: 180 },
   D: { x: 0, y: 1, angle: 0 },
   R: { x: 1, y: 0, angle: -90 },
   L: { x: -1, y: 0, angle: 90 },
+  B: { x: 0, y: -1, angle: 180 },
 }
 
-/** An arrow lying on the front of the cube that shows which way to turn. */
+/** An arrow lying on the cube that shows which way to turn. It is on the front, or on top for the back. */
 export function TurnArrow({ turn }: { turn: QuarterTurn }) {
   const face = turn[0] as Face
-  if (face === 'B') return null
   const reversed = turnDegrees(turn) < 0
-  const straight = STRAIGHT[face]
 
-  if (!straight) {
+  if (face === 'F') {
     return (
       <svg
         className="turn-arrow turn-arrow-round"
@@ -32,12 +31,13 @@ export function TurnArrow({ turn }: { turn: QuarterTurn }) {
   }
 
   const offset = (side: number) => `calc((var(--cube) - var(--cubie)) / 2 * ${side})`
+  const { x, y, angle } = STRAIGHT[face]
   return (
     <svg
       className="turn-arrow"
       viewBox="-50 -12 100 24"
       style={{
-        transform: `translate3d(${offset(straight.x)}, ${offset(straight.y)}, calc(var(--cube) / 2 + 2px)) rotate(${straight.angle + (reversed ? 180 : 0)}deg)`,
+        transform: `${face === 'B' ? 'rotateX(90deg) ' : ''}translate3d(${offset(x)}, ${offset(y)}, calc(var(--cube) / 2 + 2px)) rotate(${angle + (reversed ? 180 : 0)}deg)`,
       }}
     >
       <path d="M -34 0 H 34 M 25 -8 L 34 0 L 25 8" />

@@ -1,4 +1,4 @@
-import type { SolveError } from '../cube/solve2x2'
+import type { SolveError } from '../cube/solution'
 import type { Face } from '../cube/cube'
 import type { ColorName } from '../detect/colors'
 import type { QuarterTurn } from '../playback/turns'
@@ -11,6 +11,7 @@ export type Text = {
   turns: Record<QuarterTurn, string>
   back: string
   cancel: string
+  cubeSize: string
   capture: {
     title: (side: string) => string
     instructions: Record<Face, string>
@@ -80,6 +81,7 @@ export const en: Text = {
   },
   back: 'Back',
   cancel: 'Cancel',
+  cubeSize: 'Cube size',
   capture: {
     title: (side) => side,
     instructions: {
@@ -109,7 +111,7 @@ export const en: Text = {
     unreadable: (reason) => `The photos could not be read (${reason}). Retake one to try again.`,
   },
   review: {
-    title: 'Check the colors',
+    title: 'Check colors',
     help: 'Something wrong? Tap the sticker, then its real color.',
     sticker: (side, number, color) => `${side} sticker ${number}, ${color}`,
     photoOf: (side) => `Your photo: ${side}`,
@@ -119,8 +121,11 @@ export const en: Text = {
     counts: (tooMany, missing) =>
       `Too many ${tooMany.join(' and ')}. Not enough ${missing.join(' and ')}.`,
     problems: {
-      'impossible-corner': 'No real cube has these colors. Look for two that are swapped.',
+      'repeated-center': 'Two sides have the same color in the middle. Each needs its own color.',
+      'impossible-piece': 'No real cube has these colors. Look for two that are swapped.',
       'twisted-corner': 'One corner is twisted. Check its colors, then the cube itself.',
+      'flipped-edge': 'One edge is flipped. Check the colors, then the cube itself.',
+      'swapped-pieces': 'Two pieces have traded places. Check the colors, then the cube itself.',
     },
     failed: (reason) => `The solver failed (${reason}).`,
   },
@@ -174,6 +179,7 @@ export const vi: Text = {
   },
   back: 'Quay lại',
   cancel: 'Hủy',
+  cubeSize: 'Loại khối',
   capture: {
     title: (side) => `Mặt ${side.toLowerCase()}`,
     instructions: {
@@ -212,8 +218,11 @@ export const vi: Text = {
     counts: (tooMany, missing) =>
       `Thừa màu ${tooMany.join(' và ')}. Thiếu màu ${missing.join(' và ')}.`,
     problems: {
-      'impossible-corner': 'Không có khối rubik nào có màu như vậy. Hãy tìm hai ô bị đổi màu.',
+      'repeated-center': 'Có hai mặt trùng màu ở ô giữa. Ô giữa mỗi mặt phải là một màu khác nhau.',
+      'impossible-piece': 'Không có khối rubik nào có màu như vậy. Hãy tìm hai ô bị đổi màu.',
       'twisted-corner': 'Có một góc bị vặn. Hãy xem lại màu ở góc đó, rồi xem khối thật.',
+      'flipped-edge': 'Có một cạnh bị lật. Hãy xem lại màu, rồi xem khối thật.',
+      'swapped-pieces': 'Có hai mảnh bị đổi chỗ. Hãy xem lại màu, rồi xem khối thật.',
     },
     failed: (reason) => `Không giải được (${reason}).`,
   },

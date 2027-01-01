@@ -4,7 +4,7 @@ import { solveInWorker } from './solveInWorker'
 
 afterEach(() => vi.unstubAllGlobals())
 
-test('still solves when the worker file cannot be loaded', async () => {
+test.each([2, 3])('still solves a %i-cube when the worker file cannot be loaded', async (size) => {
   class MissingWorker {
     onerror: (() => void) | null = null
     postMessage() {
@@ -13,6 +13,6 @@ test('still solves when the worker file cannot be loaded', async () => {
     terminate() {}
   }
   vi.stubGlobal('Worker', MissingWorker)
-  const result = await solveInWorker(applyMoves(solvedCube(2), ['R']))
+  const result = await solveInWorker(applyMoves(solvedCube(size), ['R']))
   expect(result).toEqual({ ok: true, moves: ["R'"] })
 })

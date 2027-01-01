@@ -6,20 +6,30 @@ import { useWakeLock } from '../ui/useWakeLock'
 import { CameraView } from './CameraView'
 import './capture.css'
 import { CropView } from './CropView'
+import type { CubeSize } from './cubeSize'
 import { CAPTURE_STEPS, type Photos } from './steps'
 import { TurnHint } from './TurnHint'
 
 type Props = {
-  size: number
+  size: CubeSize
   photos: Photos
   firstStep: number
   error: string | null
+  onSizeChange: (size: CubeSize) => void
   onPhotosChange: (photos: Photos) => void
   /** Leaves without a new photo. Null until all six sides have one. */
   onCancel: (() => void) | null
 }
 
-export function CaptureScreen({ size, photos, firstStep, error, onPhotosChange, onCancel }: Props) {
+export function CaptureScreen({
+  size,
+  photos,
+  firstStep,
+  error,
+  onSizeChange,
+  onPhotosChange,
+  onCancel,
+}: Props) {
   const text = useText()
   const [step, setStep] = useState(firstStep)
   const [file, setFile] = useState<File | null>(null)
@@ -70,6 +80,7 @@ export function CaptureScreen({ size, photos, firstStep, error, onPhotosChange, 
       ) : (
         <CameraView
           size={size}
+          onSizeChange={onSizeChange}
           onPhoto={savePhoto}
           onPickFile={() => fileInput.current?.click()}
           onCancel={onCancel}

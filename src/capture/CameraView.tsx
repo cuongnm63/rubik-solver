@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useText } from '../i18n/language'
 import type { CameraProblem } from '../i18n/text'
 import { FRAME_SHARE, GridFrame } from './GridFrame'
+import type { CubeSize } from './cubeSize'
 import { cutSquare } from './photo'
+import { SizePicker } from './SizePicker'
 
 type Props = {
-  size: number
+  size: CubeSize
+  onSizeChange: (size: CubeSize) => void
   onPhoto: (photo: string) => void
   onPickFile: () => void
   onCancel: (() => void) | null
@@ -18,7 +21,7 @@ function problemOf(error: unknown): CameraProblem {
   return 'busy'
 }
 
-export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
+export function CameraView({ size, onSizeChange, onPhoto, onPickFile, onCancel }: Props) {
   const text = useText()
   const videoRef = useRef<HTMLVideoElement>(null)
   const [status, setStatus] = useState<'starting' | 'ready' | 'failed'>('starting')
@@ -117,10 +120,12 @@ export function CameraView({ size, onPhoto, onPickFile, onCancel }: Props) {
           disabled={status !== 'ready'}
           onClick={shoot}
         />
-        {onCancel && (
+        {onCancel ? (
           <button type="button" onClick={onCancel}>
             {text.cancel}
           </button>
+        ) : (
+          <SizePicker size={size} onChange={onSizeChange} />
         )}
       </div>
     </>

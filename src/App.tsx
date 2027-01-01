@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CaptureScreen } from './capture/CaptureScreen'
+import { type CubeSize, loadCubeSize, saveCubeSize } from './capture/cubeSize'
 import { noPhotos, type Photos } from './capture/steps'
 import type { Move } from './cube/cube'
 import { solveInWorker } from './cube/solveInWorker'
@@ -9,12 +10,11 @@ import { useText } from './i18n/language'
 import { PlaybackScreen } from './playback/PlaybackScreen'
 import { ReviewScreen } from './review/ReviewScreen'
 
-const SIZE = 2
-
 const reasonOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause))
 
 export default function App() {
   const text = useText()
+  const [size, setSize] = useState(loadCubeSize)
   const [photos, setPhotos] = useState(noPhotos)
   const [stickers, setStickers] = useState<ColorName[] | null>(null)
   const [retaking, setRetaking] = useState<number | null>(null)
@@ -22,17 +22,24 @@ export default function App() {
   const [solving, setSolving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function savePhotos(updated: Photos) {
+  async function savePhotos(updated: Photos, cubeSize = size) {
     setPhotos(updated)
     setError(null)
     const taken = updated.filter((photo) => photo !== null)
     if (taken.length < updated.length) return
     try {
-      setStickers(await readPhotos(taken, SIZE))
+      setStickers(await readPhotos(taken, cubeSize))
       setRetaking(null)
     } catch (cause) {
       setError(text.capture.unreadable(reasonOf(cause)))
     }
+  }
+
+  // A photo shows a whole side whatever the size, so the photos so far stay useful
+  function changeSize(cubeSize: CubeSize) {
+    saveCubeSize(cubeSize)
+    setSize(cubeSize)
+    void savePhotos(photos, cubeSize)
   }
 
   async function solve(cube: ColorName[]) {
@@ -68,11 +75,12 @@ export default function App() {
   if (stickers && retaking === null) {
     return (
       <ReviewScreen
-        size={SIZE}
+        size={size}
         photos={photos.filter((photo) => photo !== null)}
         stickers={stickers}
         solving={solving}
         error={error}
+        onSizeChange={changeSize}
         onChange={setStickers}
         onRetake={setRetaking}
         onSolve={() => void solve(stickers)}
@@ -81,10 +89,11 @@ export default function App() {
   }
   return (
     <CaptureScreen
-      size={SIZE}
+      size={size}
       photos={photos}
       firstStep={retaking ?? 0}
       error={error}
+      onSizeChange={changeSize}
       onPhotosChange={(updated) => void savePhotos(updated)}
       onCancel={stickers ? () => setRetaking(null) : null}
     />

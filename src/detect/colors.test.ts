@@ -45,8 +45,8 @@ describe.each([2, 3])('%ix%i cube', (size) => {
   })
 })
 
-test('names every sticker across a sweep of warm and cool lights and brightness', () => {
-  const stickers = scrambled(2)
+test.each([2, 3])('names every sticker of a %i-cube across a sweep of lights', (size) => {
+  const stickers = scrambled(size)
   const failures: string[] = []
   for (let blue = 0.6; blue <= 1.1; blue += 0.05) {
     for (let shift = 0; shift < 6; shift++) {
@@ -64,6 +64,15 @@ test('every color is used equally often even when the samples are ambiguous', ()
   const counts = new Map<ColorName, number>()
   for (const name of detectColors(samples)) counts.set(name, (counts.get(name) ?? 0) + 1)
   expect([...counts.values()]).toEqual([4, 4, 4, 4, 4, 4])
+})
+
+test('the centers of a 3x3 always get six different colors', () => {
+  const stickers = scrambled(3)
+  const samples = photograph(stickers, [1, 1, 1], EVEN)
+  const orangeCenter = 4 * 9 + 4
+  samples[orangeCenter] = PAINT.red
+  const found = detectColors(samples)
+  expect(new Set(FACES.map((_, f) => found[f * 9 + 4])).size).toBe(6)
 })
 
 test('sampleGrid reads the middle of each cell and ignores small glare spots', () => {

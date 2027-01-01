@@ -66,13 +66,13 @@ test('rejects input that is not 24 stickers in 6 groups of 4', () => {
 test('rejects corners that cannot exist', () => {
   const swapped = solvedCube(2)
   ;[swapped[0], swapped[4]] = [swapped[4], swapped[0]]
-  expect(solve2x2(swapped)).toEqual({ ok: false, error: 'impossible-corner' })
+  expect(solve2x2(swapped)).toEqual({ ok: false, error: 'impossible-piece' })
 })
 
 test('rejects a mirrored corner', () => {
   const mirrored = solvedCube(2)
   ;[mirrored[4], mirrored[9]] = [mirrored[9], mirrored[4]]
-  expect(solve2x2(mirrored)).toEqual({ ok: false, error: 'impossible-corner' })
+  expect(solve2x2(mirrored)).toEqual({ ok: false, error: 'impossible-piece' })
 })
 
 test('rejects a single twisted corner', () => {
